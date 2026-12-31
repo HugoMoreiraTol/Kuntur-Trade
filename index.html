@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="es-EC">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kuntur Trade · Comparador de fletes</title>
+  <meta name="description" content="Compare two ocean freight quotes by volume, weight and price per revenue ton. Calculate costs in USD without signing up.">
+  <title>Kuntur Trade · Ocean freight calculator</title>
   <style>
     :root {
       --ink: #122e42;
@@ -56,7 +57,7 @@
     }
     .unit input { padding-right: 40px; }
     input[aria-invalid="true"] { border-color: #af4223; background: #fff6f2; }
-    .tariffs { margin-top: 21px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .quotes { margin-top: 21px; border-top: 1px solid var(--line); padding-top: 16px; }
     .table { display: grid; align-items: center; grid-template-columns: 34px 1fr 1fr; gap: 10px 13px; margin-top: 12px; }
     .id {
       width: 32px; height: 32px; display: grid; place-items: center;
@@ -65,7 +66,7 @@
     small { display: block; color: var(--secondary); margin-top: 16px; font-size: 13px; }
     #error { color: #9c321b; margin-top: 12px; font-size: 14px; }
     .summary {
-      background: var(--ink); color: white; border: none; display: flex;
+      background: var(--ink); color: white; overflow-wrap: anywhere; border: none; display: flex;
       flex-direction: column; justify-content: space-between; gap: 25px;
     }
     .overline { color: var(--mint); font-weight: 700; font-size: 12px; letter-spacing: .115em; text-transform: uppercase; }
@@ -94,6 +95,8 @@
     .lesson p + p { margin-top: 12px; }
     .lesson code { color: var(--teal); font-weight: 600; }
     .hint { color: var(--secondary); font-size: 14px; }
+    .helper { font-size: 13px; color: var(--secondary); margin-top: 8px; }
+    .lesson p { max-width: 74ch; }
     @media (max-width: 730px) {
       main { max-width: 530px; padding: 0 14px 26px; }
       header { padding: 12px 2px; }
@@ -103,11 +106,11 @@
       h1 { font-size: clamp(24px, 6.2vw, 31px); }
       .route { font-size: 12px; gap: 5px; }
       .route svg { width: 32px; }
-      .ship { width: 26%; }
+      .ship { width: 24%; flex-shrink: 0; }
       .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .panel { padding: 18px; border-radius: 16px; }
       .summary { gap: 15px; }
-      .tariffs { margin-top: 14px; padding-top: 12px; }
+      .quotes { margin-top: 14px; padding-top: 12px; }
       .table, .fields { margin-top: 8px; gap: 8px 10px; }
       .table { grid-template-columns: 28px 1fr 1fr; }
       .id { width: 27px; height: 28px; }
@@ -121,7 +124,7 @@
       .lesson { padding: 0 15px 18px; font-size: 15px; }
       pre { font-size: 12px; padding: 11px; }
     }
-    @media (max-width: 355px) { .ship { display: none; } .tag { font-size: 13px; } }
+    @media (max-width: 370px) { .ship { display: none; } .tag { font-size: 13px; } }
   </style>
 </head>
 <body>
@@ -134,11 +137,11 @@
       </svg>
       <span>Kuntur <span>Trade</span></span>
     </div>
-    <button type="reset" form="datos">
+    <button type="reset" form="shipment">
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .6 6"/>
       </svg>
-      Restablecer
+      Reset example
     </button>
   </header>
   <div class="hero">
@@ -149,185 +152,206 @@
         </svg>
         Guayaquil
       </div>
-      <h1>Comparador de fletes</h1>
+      <h1>Compare ocean freight</h1>
     </div>
     <svg class="ship" viewBox="0 0 270 88" aria-hidden="true">
       <defs>
         <pattern id="ribs" width="5" height="14" patternUnits="userSpaceOnUse">
           <path d="M2 0v14" stroke="#0f3747" stroke-opacity=".19" stroke-width="2"/>
         </pattern>
-        <g id="caja"><rect width="32" height="15" rx="1.8"/><rect x="2" y="2" width="28" height="11" fill="url(#ribs)"/></g>
+        <g id="container"><rect width="32" height="15" rx="1.8"/><rect x="2" y="2" width="28" height="11" fill="url(#ribs)"/></g>
       </defs>
       <circle cx="211" cy="34" r="26" fill="#ffcf8d"/>
       <path fill="#d3e4e6" d="M31 58V26h26v32zm4-32V17h13v9z"/>
       <path fill="#123447" d="M35 19v-5h13v5zm-7 12v-5h34v5H28zm8 5h5v4h-5zm11 0h5v4h-5z"/>
-      <use href="#caja" x="65" y="40" fill="#129a87"/><use href="#caja" x="100" y="40" fill="#f48352"/>
-      <use href="#caja" x="135" y="40" fill="#79d0b7"/><use href="#caja" x="170" y="40" fill="#123447"/>
-      <use href="#caja" x="65" y="22" fill="#ffac65"/><use href="#caja" x="100" y="22" fill="#119482"/>
-      <use href="#caja" x="135" y="22" fill="#204559"/><use href="#caja" x="100" y="4" fill="#79d0b7"/>
+      <use href="#container" x="65" y="40" fill="#129a87"/><use href="#container" x="100" y="40" fill="#f48352"/>
+      <use href="#container" x="135" y="40" fill="#79d0b7"/><use href="#container" x="170" y="40" fill="#123447"/>
+      <use href="#container" x="65" y="22" fill="#ffac65"/><use href="#container" x="100" y="22" fill="#119482"/>
+      <use href="#container" x="135" y="22" fill="#204559"/><use href="#container" x="100" y="4" fill="#79d0b7"/>
       <path fill="#123447" d="M15 58h186l15-9h39l-21 23H24z"/>
       <path fill="#0b9684" d="M24 72h210l-6 6H28z"/>
       <circle cx="227" cy="58" r="2.6" fill="#fff"/>
       <path stroke="#6caba7" stroke-width="2.3" stroke-linecap="round" d="M3 78h260M42 84h37m28 0h89m13 0h19"/>
     </svg>
   </div>
-  <p id="aviso" class="hint" style="margin:0 0 14px">Estás viendo el ejemplo de 750 kg. Para cambiar los valores, abre el archivo en un navegador con JavaScript.</p>
+  <p id="preview" class="hint" style="margin:0 0 14px">This is a fixed preview of the 750 kg example. Open the file in a browser with JavaScript enabled to change the values.</p>
   <div class="grid">
-    <form id="datos" class="panel" novalidate autocomplete="off">
-      <h2>Tu carga</h2>
+    <form id="shipment" class="panel" novalidate autocomplete="off">
+      <h2>Your shipment</h2>
       <div class="fields">
-        <label>Volumen
-          <span class="unit"><input id="volumen" value="1" inputmode="decimal" maxlength="12" aria-label="Volumen en metros cúbicos"><span>m³</span></span>
+        <label>Volume
+          <span class="unit">
+            <input id="volume" value="1" inputmode="decimal" maxlength="12" aria-label="Volume in cubic meters">
+            <span>m³</span>
+          </span>
         </label>
-        <label>Peso
-          <span class="unit"><input id="peso" value="750" inputmode="decimal" maxlength="12" aria-label="Peso en kilogramos"><span>kg</span></span>
+        <label>Gross weight
+          <span class="unit">
+            <input id="weight" value="750" inputmode="decimal" maxlength="12" aria-label="Gross weight in kilograms">
+            <span>kg</span>
+          </span>
         </label>
       </div>
-      <div class="tariffs">
-        <h2>Tarifas de ejemplo</h2>
+      <div class="quotes">
+        <h2>Freight quotes</h2>
         <div class="table">
-          <span></span><span class="tag">USD por RT</span><span class="tag">kg por RT</span>
+          <span></span><span class="tag">USD per RT</span><span class="tag">kg per RT</span>
           <span class="id">A</span>
-          <input id="tarifaA" value="80" inputmode="decimal" maxlength="12" aria-label="Tarifa A en USD por RT">
-          <input id="factorA" value="500" inputmode="decimal" maxlength="12" aria-label="Kilogramos por RT de la oferta A">
+          <input id="rateA" value="80" inputmode="decimal" maxlength="12" aria-label="Quote A, US dollars per revenue ton">
+          <input id="factorA" value="500" inputmode="decimal" maxlength="12" aria-label="Quote A, kilograms per revenue ton">
           <span class="id">B</span>
-          <input id="tarifaB" value="100" inputmode="decimal" maxlength="12" aria-label="Tarifa B en USD por RT">
-          <input id="factorB" value="1000" inputmode="decimal" maxlength="12" aria-label="Kilogramos por RT de la oferta B">
+          <input id="rateB" value="100" inputmode="decimal" maxlength="12" aria-label="Quote B, US dollars per revenue ton">
+          <input id="factorB" value="1000" inputmode="decimal" maxlength="12" aria-label="Quote B, kilograms per revenue ton">
         </div>
+        <p class="helper">Enter 1000 for one thousand. Use 2.6 or 2,6 for decimals.</p>
       </div>
       <p id="error" role="alert" hidden></p>
-      <small>La RT es la unidad de cobro. Este ejemplo solo compara el flete marítimo, sin mínimos, recargos ni impuestos.</small>
+      <small>RT stands for revenue ton, the billing unit. These sample rates cover ocean freight only. They exclude minimum charges, fees, insurance and taxes.</small>
     </form>
-    <section class="panel summary" aria-label="Comparación en dólares">
+    <section class="panel summary" aria-label="Freight costs in US dollars">
       <div role="status" aria-atomic="true">
-        <div class="overline">Resultado en USD</div>
-        <h2 id="winner">Conviene la opción B</h2>
-        <p id="saving">Ahorras $20,00 en este envío.</p>
+        <div class="overline">Ocean freight in USD</div>
+        <h2 id="winner">Quote B costs less</h2>
+        <p id="saving">You save $20.00 on this shipment.</p>
       </div>
-      <div class="cost" id="ofertaA">
-        <div class="row"><strong>Opción A</strong><span class="amount">$120,00</span></div>
+      <div class="cost" id="quoteA">
+        <div class="row"><strong>Quote A</strong><span class="amount">$120.00</span></div>
         <div class="track" aria-hidden="true"><div class="fill" style="width:100%"></div></div>
-        <p class="rule">1,5 RT × $80,00 · por peso</p>
+        <p class="rule">1.5 RT × $80.00 · By weight</p>
       </div>
-      <div class="cost best" id="ofertaB">
-        <div class="row"><strong>Opción B</strong><span class="amount">$100,00</span></div>
+      <div class="cost best" id="quoteB">
+        <div class="row"><strong>Quote B</strong><span class="amount">$100.00</span></div>
         <div class="track" aria-hidden="true"><div class="fill" style="width:83.3333%"></div></div>
-        <p class="rule">1 RT × $100,00 · por volumen</p>
+        <p class="rule">1 RT × $100.00 · By volume</p>
       </div>
-      <p id="basis">En ambas ofertas, 1 m³ equivale a 1 RT. Se cobra el mayor valor entre las RT por volumen y las RT por peso.</p>
+      <p id="basis">Each cubic meter counts as 1 RT. Divide the weight by the quote’s kg per RT, then use the larger of the two RT values.</p>
     </section>
   </div>
   <details>
-    <summary><span class="symbol" aria-hidden="true">&lt;/&gt;</span> Aprende con el código</summary>
+    <summary><span class="symbol" aria-hidden="true">&lt;/&gt;</span> How the math and code work</summary>
     <div class="lesson">
-      <p>Esta función de JavaScript calcula las unidades de cobro. <code>Math.max</code> compara dos números y devuelve el mayor.</p>
-      <pre id="codigo">function unidades(m3, kg, kgPorRT) {
-  const porPeso = kg / kgPorRT;
-  return Math.max(m3, porPeso);
+      <p>Each quote has its own weight allowance. This JavaScript function calculates the billable revenue tons. <code>Math.max</code> returns the larger number.</p>
+      <pre id="code">function billableRT(volume, weight, kgPerRT) {
+  const byWeight = weight / kgPerRT;
+  return Math.max(volume, byWeight);
 }</pre>
-      <p id="ejemplo">Con la opción A, el peso equivale a 750 ÷ 500 = 1,5 RT. Al comparar 1 con 1,5, la función devuelve 1,5 RT.</p>
-      <p><strong>Tu primer reto.</strong> Restablece el ejemplo y baja el peso de 750 a 500 kg. ¿Por qué cambia la opción más barata? Luego busca el peso en el que ambas cuestan lo mismo.</p>
-      <p class="hint">Para encontrar el empate, prueba un peso justo a mitad de camino entre 500 y 750 kg.</p>
+      <p id="example">For quote A, 750 ÷ 500 gives 1.5 RT by weight. That compares with 1 RT by volume. The carrier bills 1.5 RT at $80.00 per RT, for a total of $120.00.</p>
+      <p><strong>Try it.</strong> Reset the example and lower the weight from 750 to 500 kg. Why does the cheaper quote change? Find the weight where both quotes cost the same.</p>
+      <p class="hint">Hint — try the midpoint between 500 and 750 kg.</p>
     </div>
   </details>
-
 </main>
+<script id="freight-math">
+  // The page and the test suite use these same two functions.
+  function billableRT(volume, weight, kgPerRT) {
+    const byWeight = weight / kgPerRT;
+    return Math.max(volume, byWeight);
+  }
+
+  function calculateQuote(volume, weight, kgPerRT, rate) {
+    const rt = billableRT(volume, weight, kgPerRT);
+    const difference = weight / kgPerRT - volume;
+    const basis = Math.abs(difference) < 1e-10 ? 'Weight and volume match'
+                : difference > 0 ? 'By weight' : 'By volume';
+    // Compare the displayed totals in cents. Keep fractional RT until this step.
+    const cents = Math.round(Number((rt * rate * 100).toPrecision(15)));
+    return {rt, rate, cents, basis};
+  }
+</script>
 <script>
-  // PRIMERA LECCIÓN. Esta es la función que aparece en la calculadora.
-  function unidades(m3, kg, kgPorRT) {
-    const porPeso = kg / kgPorRT;
-    return Math.max(m3, porPeso);
+  const byId = id => document.getElementById(id);
+  const form = byId('shipment');
+  const fields = Array.from(form.querySelectorAll('input'));
+  const explanation = byId('basis').textContent;
+  const number = new Intl.NumberFormat('en-US', {maximumFractionDigits: 6});
+  const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+
+  byId('code').textContent = billableRT.toString().replace(/^  /gm, '');
+
+  function readField(field) {
+    // Accept either decimal mark, without thousands separators.
+    const input = field.value.trim();
+    // In English, a value such as 1,000 could mean either 1 or 1000.
+    const ambiguous = /^[1-9]\d{0,2},\d{3}$/.test(input);
+    const text = input.replace(',', '.');
+    const isRate = field.id.startsWith('rate');
+    const pattern = isRate ? /^\d{1,7}(\.\d{1,2})?$/ : /^\d{1,7}(\.\d{1,4})?$/;
+    const value = Number(text);
+    const valid = !ambiguous && pattern.test(text) && (value > 0 || (isRate && value === 0));
+    field.setAttribute('aria-invalid', String(!valid));
+    return valid ? value : NaN;
   }
 
-  // Para comparar dólares, expresamos los importes en centavos.
-  function cotizar(m3, kg, kgPorRT, tarifa) {
-    const rt = unidades(m3, kg, kgPorRT);
-    const diferencia = kg / kgPorRT - m3;
-    const criterio = Math.abs(diferencia) < 1e-10 ? 'mismas RT por peso y volumen'
-                   : diferencia > 0 ? 'por peso' : 'por volumen';
-    const centavos = Math.round(Number((rt * tarifa * 100).toPrecision(15)));
-    return {rt, tarifa, centavos, criterio};
+  function showQuote(letter, quote, high, low) {
+    const block = byId('quote' + letter);
+    const width = high === 0 ? 0 : 100 * quote.cents / high;
+    block.classList.toggle('best', quote.cents === low);
+    block.querySelector('.amount').textContent = money.format(quote.cents / 100);
+    block.querySelector('.fill').style.width = width + '%';
+    block.querySelector('.rule').textContent =
+      number.format(quote.rt) + ' RT × ' + money.format(quote.rate) + ' · ' + quote.basis;
   }
 
-  // La interfaz traduce las entradas y conecta los resultados con la página.
-  const elemento = id => document.getElementById(id);
-  const campos = Array.from(document.querySelectorAll('#datos input'));
-  const numero = valor => valor.toLocaleString('es-EC', {maximumFractionDigits: 6});
-  const dolares = valor => '$' + valor.toLocaleString('es-EC', {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  });
-  elemento('codigo').textContent = unidades.toString().replace(/^  /gm, '');
-
-  function leer(campo) {
-    // Aceptamos 2,6 y 2.6. Para escribir mil, usa 1000 sin separador.
-    const texto = campo.value.trim().replace(',', '.');
-    const valor = Number(texto);
-    const esPrecio = campo.id.startsWith('tarifa');
-    const formato = esPrecio ? /^\d{1,7}(\.\d{1,2})?$/ : /^\d{1,7}(\.\d{1,4})?$/;
-    const correcto = formato.test(texto) && (valor > 0 || (esPrecio && valor === 0));
-    campo.setAttribute('aria-invalid', String(!correcto));
-    return correcto ? valor : NaN;
-  }
-
-  function dibujar(letra, resultado, mayor, menor) {
-    const bloque = elemento('oferta' + letra);
-    bloque.classList.toggle('best', resultado.centavos === menor);
-    bloque.querySelector('.amount').textContent = dolares(resultado.centavos / 100);
-    bloque.querySelector('.fill').style.width = (mayor === 0 ? 0 : 100 * resultado.centavos / mayor) + '%';
-    bloque.querySelector('.rule').textContent =
-      numero(resultado.rt) + ' RT × ' + dolares(resultado.tarifa) + ' · ' + resultado.criterio;
-  }
-
-  function limpiar(mensaje) {
-    elemento('error').hidden = false;
-    elemento('error').textContent = mensaje;
-    elemento('winner').textContent = 'Revisa los datos';
-    elemento('saving').textContent = '';
-    elemento('basis').textContent = 'Los resultados aparecerán cuando los datos sean válidos.';
-    elemento('ejemplo').textContent = '';
-    document.querySelectorAll('.cost').forEach(bloque => {
-      bloque.classList.remove('best');
-      bloque.querySelector('.amount').textContent = '—';
-      bloque.querySelector('.fill').style.width = '0%';
-      bloque.querySelector('.rule').textContent = '';
+  function clearResults(message) {
+    byId('error').hidden = false;
+    byId('error').textContent = message;
+    byId('winner').textContent = 'Check your inputs';
+    byId('saving').textContent = '';
+    byId('basis').textContent = 'Correct the highlighted fields to compare quotes.';
+    byId('example').textContent = '';
+    document.querySelectorAll('.cost').forEach(block => {
+      block.classList.remove('best');
+      block.querySelector('.amount').textContent = '—';
+      block.querySelector('.fill').style.width = '0%';
+      block.querySelector('.rule').textContent = '';
     });
   }
 
-  function actualizar() {
-    const valores = campos.map(leer);
-    if (valores.some(Number.isNaN)) {
-      limpiar('Usa números positivos sin separar los miles. La tarifa admite cero y hasta dos decimales. Los demás campos admiten cuatro decimales.');
+  function update() {
+    const values = Object.fromEntries(fields.map(field => [field.id, readField(field)]));
+    if (Object.values(values).some(Number.isNaN)) {
+      const firstInvalid = fields.find(field => Number.isNaN(values[field.id]));
+      const label = firstInvalid.getAttribute('aria-label');
+      const suggestion = firstInvalid.id.startsWith('rate')
+        ? 'Enter zero or a positive price with up to two decimal places. Use 1000 for one thousand.'
+        : 'Enter a positive number with up to four decimal places. Use 1000 for one thousand and a dot for three decimal places.';
+      clearResults(label + '. ' + suggestion);
       return;
     }
-    const [m3, kg, tarifaA, factorA, tarifaB, factorB] = valores;
-    const a = cotizar(m3, kg, factorA, tarifaA);
-    const b = cotizar(m3, kg, factorB, tarifaB);
-    const mayor = Math.max(a.centavos, b.centavos);
-    const menor = Math.min(a.centavos, b.centavos);
-    if (!Number.isSafeInteger(mayor) || mayor > 99999999999) {
-      limpiar('El importe es demasiado alto para este ejemplo. Revisa las unidades de peso y volumen.');
+    const {volume, weight, rateA, factorA, rateB, factorB} = values;
+    const a = calculateQuote(volume, weight, factorA, rateA);
+    const b = calculateQuote(volume, weight, factorB, rateB);
+    const high = Math.max(a.cents, b.cents);
+    const low = Math.min(a.cents, b.cents);
+    if (!Number.isSafeInteger(high) || high > 99999999999) {
+      clearResults('The quote exceeds $999,999,999.99. Check the rates and units.');
+      byId('basis').textContent = 'Reduce the total to compare quotes.';
       return;
     }
-    elemento('error').hidden = true;
-    elemento('error').textContent = '';
-    const gana = a.centavos < b.centavos ? 'A' : 'B';
-    const empate = menor === mayor;
-    elemento('winner').textContent = empate ? 'Las dos cuestan igual' : 'Conviene la opción ' + gana;
-    elemento('saving').textContent = empate ? 'Ambas cuestan ' + dolares(menor / 100) + '.' :
-        'Ahorras ' + dolares((mayor - menor) / 100) + ' en este envío.';
-    dibujar('A', a, mayor, menor);
-    dibujar('B', b, mayor, menor);
-    elemento('basis').textContent = 'En ambas ofertas, 1 m³ equivale a 1 RT. Se cobra el mayor valor entre las RT por volumen y las RT por peso.';
-    elemento('ejemplo').textContent = 'Con la opción A, el peso equivale a ' +
-      numero(kg) + ' ÷ ' + numero(factorA) + ' = ' + numero(kg / factorA) + ' RT. ' +
-      'Al comparar ' + numero(m3) + ' con ' + numero(kg / factorA) +
-      ', la función devuelve ' + numero(a.rt) + ' RT.';
+
+    byId('error').hidden = true;
+    byId('error').textContent = '';
+    const cheaper = a.cents < b.cents ? 'A' : 'B';
+    const tied = low === high;
+    byId('winner').textContent = tied ? 'Both quotes cost the same' : 'Quote ' + cheaper + ' costs less';
+    byId('saving').textContent = tied
+      ? 'Each quote costs ' + money.format(low / 100) + '.'
+      : 'You save ' + money.format((high - low) / 100) + ' on this shipment.';
+    showQuote('A', a, high, low);
+    showQuote('B', b, high, low);
+    byId('basis').textContent = explanation;
+    byId('example').textContent =
+      'For quote A, ' + number.format(weight) + ' ÷ ' + number.format(factorA) +
+      ' gives ' + number.format(weight / factorA) + ' RT by weight. That compares with ' +
+      number.format(volume) + ' RT by volume. The carrier bills ' + number.format(a.rt) +
+      ' RT at ' + money.format(a.rate) + ' per RT, for a total of ' + money.format(a.cents / 100) + '.';
   }
-  elemento('datos').addEventListener('input', actualizar);
-  elemento('datos').addEventListener('reset', () => setTimeout(actualizar, 0));
-  elemento('datos').addEventListener('submit', evento => evento.preventDefault());
-  actualizar();
-  elemento('aviso').hidden = true;
+
+  form.addEventListener('input', update);
+  form.addEventListener('reset', () => setTimeout(update, 0));
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+  byId('preview').hidden = true;
 </script>
 </body>
 </html>

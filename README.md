@@ -1,43 +1,70 @@
-# Kuntur Trade · Comparador de fletes
+# Kuntur Trade
 
-Compara dos tarifas marítimas para la misma carga. Incluye un ejemplo de Shenzhen a Guayaquil con precios ficticios. El cálculo funciona sin conexión, sin registro y sin bibliotecas externas.
+Kuntur Trade is a free, open-source toolkit for importers, entrepreneurs and students. Its first calculator compares two ocean freight quotes for the same shipment.
 
-## Primeros 15 minutos
+## Try the calculator
 
-1. Abre `index.html` en el navegador de tu computadora. Si ves una vista previa fija, descarga el archivo y ábrelo directamente en el navegador.
-2. Deja el volumen en 1 m³. Antes de cambiar el peso de 750 a 500 kg, intenta adivinar qué oferta costará menos. Encuentra el peso al que empatan.
-3. Despliega **Aprende con el código**. La función `unidades` toma tres datos y devuelve la cantidad de RT que se cobrarán. La instrucción `Math.max` elige el mayor de dos valores.
+1. Download the project, unzip it and open `index.html` in your browser. Enable JavaScript for live calculations.
+2. Enter the shipment volume in cubic meters and gross weight in kilograms.
+3. For each quote, enter the price in US dollars per revenue ton (RT) and the kilograms per RT specified by that carrier.
+4. Compare the two totals. Select **Reset example** to restore the original figures.
 
-## Primer cambio de código
+The calculator runs offline. It does not send your inputs to a server or store them in a database. You can use it without an account, API key or software installation.
 
-Abre una copia de `index.html` en un editor de texto plano. Busca el comentario `PRIMERA LECCIÓN` en la sección de JavaScript. Imagina que ambos agentes empiezan a cobrar un mínimo de 1 RT por envío.
+## Why a lower rate can cost more
 
-Cambia esta línea
+The example uses fictional rates for a shipment from Shenzhen to Guayaquil. Quote A costs $80 per RT and allows 500 kg per RT. Quote B costs $100 per RT and allows 1,000 kg per RT.
 
-```js
-return Math.max(m3, porPeso);
+For a shipment of **1 m³ and 750 kg**, the volume counts as 1 RT for both quotes. The weight counts as 1.5 RT for A and 0.75 RT for B. Each quote uses the higher of its two quantities.
+
+| Quote | RT by volume | RT by weight | Billable RT | Rate | Freight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 1 | 1.5 | 1.5 | $80 | $120 |
+| B | 1 | 0.75 | 1 | $100 | $100 |
+
+**Quote B saves $20.** Try changing just the weight to 500 kg. Quote A now costs $80 and B still costs $100. At 625 kg, each costs $100.
+
+## Calculation and limits
+
+The calculator assumes that 1 m³ equals 1 RT. Each quote can use a different weight allowance.
+
+```text
+RT by weight = gross weight in kg / kg per RT
+Billable RT  = max(volume in m³, RT by weight)
+Freight      = billable RT × price per RT
 ```
 
-por esta otra
+Enter numbers without thousands separators. For example, enter `1000` for one thousand. For decimals, you can use `2.6` or `2,6`. The calculator flags ambiguous entries such as `1,000`. Use `1.000` for one with three decimal places. Prices accept up to two decimal places, including a zero rate. Other inputs must be positive and accept up to four decimal places.
+
+The calculator keeps fractional RT and rounds each total to cents before comparing. It excludes minimum charges, carrier rounding rules, local fees, insurance, duties and taxes. Check the actual terms of both quotes before booking. A zero base rate can still leave other charges to pay.
+
+## Learn from the code
+
+Expand **How the math and code work** to see the function that selects the higher quantity. A function is a reusable calculation. Here, it takes three numbers and returns a single result.
 
 ```js
-return Math.max(1, m3, porPeso);
+function billableRT(volume, weight, kgPerRT) {
+  const byWeight = weight / kgPerRT;
+  return Math.max(volume, byWeight);
+}
 ```
 
-Guarda el archivo y vuelve a cargarlo en el navegador. Prueba con 0,4 m³ y 100 kg. Con las tarifas de ejemplo, los costos pasan de USD 32 y USD 40 a USD 80 y USD 100. La función que acabas de editar ahora compara tres valores. Si conservas el cambio, actualiza también las explicaciones sobre mínimos y el criterio de cobro.
+To experiment, make a copy of `index.html`. In the script named `freight-math`, change the return line to `return Math.max(1, volume, byWeight);`. This adds a minimum charge of 1 RT. Save the copy and reload it. With the sample rates, try 0.4 m³ and 100 kg. The totals change from $32 and $40 to $80 and $100.
 
-## Qué calcula la versión original
+## Run the tests
 
-Para cada oferta, las RT facturables se calculan tomando el mayor valor entre el volumen en m³ y el peso bruto en kg dividido entre los kg por RT. Cada RT se multiplica por la tarifa en dólares. Los totales se redondean a centavos antes de compararse.
+If you have Node.js 20 or later, open a terminal in the project folder and run
 
-Introduce los números sin separador de miles. Para los decimales puedes usar coma o punto. Cada oferta tiene su propia equivalencia de peso. El modelo admite fracciones de RT y excluye mínimos, redondeos de RT, gastos en origen y destino, seguros, impuestos y recargos. Comprueba las condiciones del agente antes de usar una cotización comercial.
+```sh
+node pruebas.mjs
+```
 
-## Pruebas opcionales
+The tests use the calculation functions from the page. No package installation is needed. They cover weight and volume pricing, a tie, fractional RT, a zero rate and rounding to cents.
 
-Si ya tienes Node.js, ejecuta `node pruebas.mjs` desde la carpeta del proyecto. Las 15 comprobaciones cubren los criterios de peso y volumen, un empate, una tarifa cero y el redondeo de importes. No necesitas Node.js para abrir la calculadora.
+## Contribute
 
-## Siguiente mejora
+[Open an issue](https://github.com/HugoMoreiraTol/Kuntur-Trade/issues) with example values, the result you expected and what you saw. Use fictional figures and leave out confidential quotes, contracts and contact details. For a code change, include a test that demonstrates the behavior.
 
-Prueba a añadir un gasto fijo por oferta. Con los datos iniciales, sumar USD 25 solo a la opción B debería cambiar la elección a la opción A. Documenta un ejemplo y añade una prueba para que otro usuario pueda comprobarlo.
+## License
 
-Esta es una versión de práctica. Antes de publicarla, elige una licencia de código abierto y usa únicamente ejemplos que puedas compartir.
+Kuntur Trade uses the [MIT License](https://github.com/HugoMoreiraTol/Kuntur-Trade/blob/main/LICENSE).
